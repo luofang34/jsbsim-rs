@@ -36,8 +36,6 @@ pub struct Inputs {
     pub wingspan: f64,
     /// Distance above ground, ft.
     pub distance_agl: f64,
-    /// Altitude above sea level, ft.
-    pub altitude_asl: f64,
     /// Local to body.
     pub tl2b: Matrix33,
     /// Wind to body.
@@ -151,18 +149,21 @@ impl Winds {
         if self.base.skip() || holding {
             return;
         }
+        // psiw (Wind heading) is the direction the wind is blowing towards
+        if self.wind_ned[Axis::X] == 0.0 && self.wind_ned[Axis::Y] == 0.0 {
+            self.psiw = 0.0;
+        } else {
+            self.psiw = libm::atan2(self.wind_ned[Axis::Y], self.wind_ned[Axis::X]);
+            if self.psiw < 0.0 {
+                self.psiw += 2.0 * PI;
+            }
+        }
         self.turbulence_step(exec_rng, sim_time);
         if self.cosine_gust.profile.running {
             self.cosine_gust_step();
         }
         self.total_wind_ned =
             self.wind_ned + self.gust_ned + self.cosine_gust_ned + self.turbulence_ned;
-        if self.wind_ned[Axis::X] != 0.0 {
-            self.psiw = libm::atan2(self.wind_ned[Axis::Y], self.wind_ned[Axis::X]);
-        }
-        if self.psiw < 0.0 {
-            self.psiw += 2.0 * PI;
-        }
     }
 
     /// `SetWindNED(const FGColumnVector3&)`, which leaves `psiw` alone.
@@ -222,7 +223,7 @@ impl Winds {
 }
 
 crate::snapshot::visit_fields! {
-    Inputs { uvw, wingspan, distance_agl, altitude_asl, tl2b, tw2b, total_delta_t }
+    Inputs { uvw, wingspan, distance_agl, tl2b, tw2b, total_delta_t }
 }
 crate::snapshot::visit_fields! {
     TurbulenceSettings {

@@ -3,7 +3,8 @@ use std::f64::consts::PI;
 
 use super::*;
 use crate::Fdm;
-use crate::models::atmosphere::{STD_DAY_SL_PRESSURE, STD_DAY_SL_TEMPERATURE};
+use crate::models::atmosphere::{RSTAR, STD_DAY_SL_PRESSURE, STD_DAY_SL_TEMPERATURE};
+use crate::units::KGTOSLUG;
 use crate::xml::parse_document;
 
 fn element(xml: &str) -> Element {
@@ -29,10 +30,10 @@ fn an_ellipsoid_cell_fills_its_volume_at_ambient_pressure() {
     let cell = GasCell::load(&el, &SL).unwrap();
     let volume = 4.0 * PI * 10.0 * 5.0 * 4.0 / 3.0;
     assert_eq!(cell.envelope.max_volume, volume);
-    let contents = SL.pressure * volume / (GAS_R * SL.temperature);
+    let contents = SL.pressure * volume / (RSTAR * SL.temperature);
     assert_eq!(cell.contents, contents);
     assert_eq!(cell.pressure, SL.pressure);
-    assert_eq!(cell.mass, contents * 0.00027409);
+    assert_eq!(cell.mass, contents * (4.002602 * KGTOSLUG / 1000.0));
 }
 
 #[test]
@@ -52,7 +53,7 @@ fn a_fullness_above_what_the_overpressure_allows_is_clipped() {
     assert_eq!(cell.pressure, SL.pressure + 10.0);
     assert_eq!(
         cell.contents,
-        (SL.pressure + 10.0) * volume / (GAS_R * SL.temperature)
+        (SL.pressure + 10.0) * volume / (RSTAR * SL.temperature)
     );
 }
 
@@ -125,7 +126,7 @@ fn the_cell_lifts_by_the_air_it_displaces_and_weighs_its_gas() {
             .unwrap(),
         cell.buoyancy
     );
-    let gas = cell.contents * 0.00027409 + cell.ballonets[0].mass();
+    let gas = cell.contents * (4.002602 * KGTOSLUG / 1000.0) + cell.ballonets[0].mass();
     assert_eq!(fdm.models.buoyant_forces.gas_mass(), gas);
     // The mass balance weighs the gas from the next frame on.
     fdm.run().unwrap();

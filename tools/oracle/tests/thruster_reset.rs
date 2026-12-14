@@ -47,6 +47,9 @@ fn run_steps(fdm: &mut Fdm, inputs: &[(&str, f64)], names: &[&str], steps: usize
         .collect()
 }
 
+#[cfg(test)]
+const ADAMS_BASHFORTH2: f64 = 3.0;
+
 /// `check_reset`: the thrusters leave their initial state, the reset
 /// restores it, and the run repeats; the outputs at the reset.
 #[cfg(test)]
@@ -56,10 +59,15 @@ fn check_reset(
     inputs: &[(&str, f64)],
     thruster: &[&str],
     steps: usize,
+    method: Option<f64>,
 ) -> Vec<f64> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../oracle/inputs");
     let resolver = FileResolver::new(&root);
     let mut fdm = Fdm::new().unwrap();
+    if let Some(m) = method {
+        fdm.set_property("simulation/integrator/rate/rotational", m)
+            .unwrap();
+    }
     fdm.load_model(&resolver, "aircraft", aircraft).unwrap();
     fdm.load_initial_conditions(&resolver, &format!("aircraft/{aircraft}"), ic)
         .unwrap();
@@ -72,6 +80,10 @@ fn check_reset(
     }
     fdm.reset_to_initial_conditions(jsbsim::ResetMask::empty())
         .unwrap();
+    if let Some(m) = method {
+        fdm.set_property("simulation/integrator/rate/rotational", m)
+            .unwrap();
+    }
     let at_reset = outputs(&mut fdm, &names);
     assert_eq!(at_reset, initial);
     let again = run_steps(&mut fdm, inputs, &names, steps);
@@ -95,25 +107,30 @@ fn a_reset_stops_the_brushless_motors_propellers_and_the_run_repeats() {
         &[("fcs/throttle-cmd-norm", 0.6)],
         &rpm,
         240,
+        None,
     );
     assert_eq!(at_reset[..4], [0.0; 4]);
 }
 
 #[test]
 fn a_reset_restores_the_blade_angle_and_the_run_repeats() {
-    check_reset(
-        "c310",
-        "reset00",
-        &[
-            ("propulsion/magneto_cmd", 3.0),
-            ("propulsion/starter_cmd", 1.0),
-            ("fcs/mixture-cmd-norm[0]", 1.0),
-            ("fcs/throttle-cmd-norm[0]", 1.0),
-            ("fcs/advance-cmd-norm[0]", 0.5),
-        ],
-        &["propulsion/engine[0]/blade-angle"],
-        600,
-    );
+    let inputs = [
+        ("propulsion/magneto_cmd", 3.0),
+        ("propulsion/starter_cmd", 1.0),
+        ("fcs/mixture-cmd-norm[0]", 1.0),
+        ("fcs/throttle-cmd-norm[0]", 1.0),
+        ("fcs/advance-cmd-norm[0]", 0.5),
+    ];
+    for method in [None, Some(ADAMS_BASHFORTH2)] {
+        check_reset(
+            "c310",
+            "reset00",
+            &inputs,
+            &["propulsion/engine[0]/blade-angle"],
+            600,
+            method,
+        );
+    }
 }
 
 #[test]
@@ -128,5 +145,6 @@ fn a_reset_stops_the_rotors_and_their_transmission_and_the_run_repeats() {
             "propulsion/engine[1]/rotor-rpm",
         ],
         600,
+        None,
     );
 }

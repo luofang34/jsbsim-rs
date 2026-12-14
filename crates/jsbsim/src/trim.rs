@@ -261,7 +261,7 @@ impl Trim {
         if fdm.models.exec.debug_level > 0 {
             tracing::debug!("\n  Trim {}", if failed { "failed" } else { "successful" });
         }
-        fdm.models.propagate.initialize_derivatives();
+        fdm.models.initialize_steady_state();
         let e = &mut fdm.models.exec;
         e.dt = e.saved_dt;
         e.trim_status = false;

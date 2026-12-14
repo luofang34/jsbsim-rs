@@ -83,10 +83,13 @@ fn run_sums_the_total_and_wraps_psi() {
     run(&mut w);
     assert_eq!(w.total_wind_ned, ColumnVector3::new(11.0, -8.0, 4.0));
     assert!((w.psiw - 1.75 * PI).abs() < 1e-12);
-    // A zero north component leaves psi alone.
+    // A zero north component sets psi to +/-90 deg; zero north and east resets psi to 0.
     w.set_wind_ned(ColumnVector3::new(0.0, 10.0, 0.0));
     run(&mut w);
-    assert!((w.psiw - 1.75 * PI).abs() < 1e-12);
+    assert!((w.psiw - std::f64::consts::FRAC_PI_2).abs() < 1e-12);
+    w.set_wind_ned(ColumnVector3::zero());
+    run(&mut w);
+    assert_eq!(w.psiw, 0.0);
 }
 
 #[test]
@@ -199,7 +202,7 @@ fn turbulence_free_branches_skip_the_generator() {
 #[test]
 fn dryden_draws_four_normals_per_frame_from_its_own_seed_once_set() {
     let mut w = winds();
-    w.input.altitude_asl = 5000.0;
+    w.input.distance_agl = 5000.0;
     w.input.wingspan = 35.0;
     w.turbulence.severity = 4;
     let exec = RandomNumberGenerator::new(1);

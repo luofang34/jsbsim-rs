@@ -6,12 +6,11 @@
 
 use std::path::{Path, PathBuf};
 
-use jsbsim::Fdm;
-use jsbsim::FileResolver;
+use jsbsim::{Fdm, FileResolver, MemoryResolver, Resolver};
 
-/// `mol2lbs`: the weight of one mole of hydrogen, lbs.
+/// `mol2lbs`: the weight of one mole of hydrogen, lbs (`FGGasCell.h`).
 #[cfg(test)]
-const MOL2LBS: f64 = 0.00013841 * 32.174049;
+const MOL2LBS: f64 = 2.01588 * 0.06852168 / 1000.0 * 32.174049;
 
 #[cfg(test)]
 fn inputs() -> PathBuf {
@@ -72,4 +71,44 @@ fn the_buoyancy_moment_follows_a_moved_point_mass() {
     );
     fdm.run().unwrap();
     check_cg_position(&mut fdm);
+}
+
+#[test]
+fn air_cell_weighs_the_air_it_displaces() {
+    let inputs = inputs();
+    let balloon_xml =
+        std::fs::read_to_string(inputs.join("aircraft/weather-balloon/weather-balloon.xml"))
+            .unwrap()
+            .replace("type=\"HYDROGEN\"", "type=\"AIR\"");
+    let mut mem = MemoryResolver::new();
+    mem.insert("aircraft/weather-balloon/weather-balloon.xml", balloon_xml);
+    for rel in [
+        "scripts/weather-balloon.xml",
+        "aircraft/weather-balloon/reset10.xml",
+    ] {
+        mem.insert(rel, std::fs::read_to_string(inputs.join(rel)).unwrap());
+    }
+    let resolver: &dyn Resolver = &mem;
+    let mut fdm = Fdm::new().unwrap();
+    fdm.load_script(resolver, "scripts/weather-balloon.xml")
+        .unwrap();
+    fdm.run_ic().unwrap();
+    fdm.run().unwrap();
+
+    let gas_weight = get(&mut fdm, "inertia/weight-lbs")
+        - get(&mut fdm, "inertia/empty-weight-lbs")
+        - get(&mut fdm, "inertia/pointmass-weight-lbs");
+    let gas_mass =
+        gas_weight * get(&mut fdm, "inertia/mass-slugs") / get(&mut fdm, "inertia/weight-lbs");
+    let density_ratio = (get(&mut fdm, "buoyant_forces/gas-cell/pressure-psf")
+        / get(&mut fdm, "atmosphere/P-psf"))
+        * (get(&mut fdm, "atmosphere/T-R") / get(&mut fdm, "buoyant_forces/gas-cell/temp-R"));
+    let displaced_mass = get(&mut fdm, "buoyant_forces/gas-cell/volume-ft3")
+        * get(&mut fdm, "atmosphere/rho-slugs_ft3")
+        * density_ratio;
+
+    assert!(
+        (gas_mass / displaced_mass - 1.0).abs() < 1e-4,
+        "gas_mass={gas_mass}, displaced_mass={displaced_mass}"
+    );
 }

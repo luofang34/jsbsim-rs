@@ -5,17 +5,15 @@
 //! A ballonet: an air bag inside a gas cell, inflated by a blower and
 //! vented through a valve, that keeps the cell's envelope taut.
 
+use super::Inputs;
 use super::shape::{Envelope, c_max};
-use super::{GAS_R, Inputs, M_AIR};
 use crate::Error;
 use crate::functions::FnId;
 use crate::math::{Axis, Matrix33};
 use crate::models::LoadContext;
+use crate::models::atmosphere::{CV_STAR, MAIR, RSTAR};
 use crate::models::mass_balance::MassBalance;
 use crate::xml::Element;
-
-/// `FGBallonet::Cv_air`.
-const CV_AIR: f64 = 5.0 / 2.0;
 
 /// `FGBallonet`.
 #[derive(Debug, Clone)]
@@ -62,8 +60,8 @@ impl Ballonet {
     ) -> Result<Self, Error> {
         let envelope = Envelope::load(el, "ballonet")?;
         let temperature = parent_temperature;
-        let (contents, pressure) = envelope.initial_contents(GAS_R, temperature, parent_pressure);
-        let volume = contents * GAS_R * temperature / pressure;
+        let (contents, pressure) = envelope.initial_contents(RSTAR, temperature, parent_pressure);
+        let volume = contents * RSTAR * temperature / pressure;
         Ok(Self {
             envelope,
             temperature,
@@ -104,7 +102,7 @@ impl Ballonet {
     /// `GetMass`, slugs.
     #[must_use]
     pub(crate) fn mass(&self) -> f64 {
-        self.contents * M_AIR
+        self.contents * MAIR
     }
 
     /// `FGBallonet::Calculate(dt)` up to the blower input: temperature
@@ -118,12 +116,12 @@ impl Ballonet {
         };
         self.du = du;
         if self.contents > 0.0 {
-            self.temperature += (self.du * dt - self.pressure * self.d_volume_ideal)
-                / (CV_AIR * self.contents * GAS_R);
+            self.temperature +=
+                (self.du * dt - self.pressure * self.d_volume_ideal) / (CV_STAR * self.contents);
         } else {
             self.temperature = parent_temperature;
         }
-        let ideal_pressure = self.contents * GAS_R * self.temperature / self.envelope.max_volume;
+        let ideal_pressure = self.contents * RSTAR * self.temperature / self.envelope.max_volume;
         self.pressure = c_max(ideal_pressure, parent_pressure);
         started
     }
@@ -143,7 +141,7 @@ impl Ballonet {
         if let Some(blower) = blower {
             let added_volume = blower * dt;
             if added_volume > 0.0 {
-                self.contents += self.pressure * added_volume / (GAS_R * self.temperature);
+                self.contents += self.pressure * added_volume / (RSTAR * self.temperature);
             }
         }
 
@@ -155,17 +153,17 @@ impl Ballonet {
             // JSBSim keeps at least one mole, since fewer sometimes gives NaN.
             self.contents = c_max(
                 1.0,
-                self.contents - self.pressure * volume_valved / (GAS_R * self.temperature),
+                self.contents - self.pressure * volume_valved / (RSTAR * self.temperature),
             );
         }
 
-        self.volume = self.contents * GAS_R * self.temperature / self.pressure;
+        self.volume = self.contents * RSTAR * self.temperature / self.pressure;
         self.d_volume_ideal = self.contents
-            * GAS_R
+            * RSTAR
             * (self.temperature / self.pressure - started.old_temperature / started.old_pressure);
 
         let mut j = Matrix33::zero();
-        let (ixx, iyy, izz) = env.shape.inertia(self.contents * M_AIR);
+        let (ixx, iyy, izz) = env.shape.inertia(self.contents * MAIR);
         j[(Axis::X, Axis::X)] = ixx;
         j[(Axis::Y, Axis::Y)] = iyy;
         j[(Axis::Z, Axis::Z)] = izz;

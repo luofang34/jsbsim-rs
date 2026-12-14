@@ -31,8 +31,12 @@ fn parse_lookup_axis(text: &str) -> Option<usize> {
         "column" | "axis2" => Some(1),
         "table" | "axis3" => Some(2),
         _ => {
-            let n: usize = text.strip_prefix("axis")?.parse().ok()?;
-            n.checked_sub(1)
+            let suffix = text.strip_prefix("axis")?;
+            if !suffix.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            let n: u32 = suffix.parse().ok()?;
+            usize::try_from(n.checked_sub(1)?).ok()
         }
     }
 }
@@ -170,7 +174,7 @@ impl Table {
         prefix: &str,
         options: LoadOptions,
     ) -> Result<usize, Error> {
-        let mut declared = 0;
+        let declared = el.num_elements("independentVar");
         let mut axes = el.find_elements("independentVar").peekable();
         if axes.peek().is_none() {
             if !self.internal && el.name() != "tableData" {
@@ -203,6 +207,15 @@ impl Table {
                     format!("lookup axis specification not understood: {lookup}"),
                 )
             })?;
+            if axis >= declared {
+                return Err(table_error(
+                    axis_el,
+                    format!(
+                        "lookup axis {} exceeds the {declared} <independentVar> elements declared",
+                        axis + 1
+                    ),
+                ));
+            }
             if self.lookup.get(axis).is_some_and(Option::is_some) {
                 return Err(table_error(
                     axis_el,
@@ -215,7 +228,6 @@ impl Table {
             if let Some(slot) = self.lookup.get_mut(axis) {
                 *slot = Some(value);
             }
-            declared = declared.max(axis + 1);
         }
         for axis in 0..declared {
             if self.lookup.get(axis).is_none_or(Option::is_none) {

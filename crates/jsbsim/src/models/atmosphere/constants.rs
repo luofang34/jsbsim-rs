@@ -21,6 +21,10 @@ pub(crate) const MAIR: f64 = 28.9645 * KGTOSLUG / 1000.0;
 pub(crate) const G0: f64 = 9.80665 / FTTOM;
 /// `Reng0`: specific gas constant of dry air, ft·lbf/slug/R.
 pub(crate) const RENG0: f64 = RSTAR / MAIR;
+/// `gamma_air`: heat capacities ratio.
+pub(crate) const GAMMA_AIR: f64 = 1.4;
+/// `Cv_star`: heat capacity at constant volume, ft·lbf/R/mol.
+pub(crate) const CV_STAR: f64 = RSTAR / (GAMMA_AIR - 1.0);
 /// `StdDaySLdensity`, slug/ft^3.
 pub(crate) const STD_DAY_SL_DENSITY: f64 = STD_DAY_SL_PRESSURE / (RENG0 * STD_DAY_SL_TEMPERATURE);
 /// `SutherlandConstant`, °R.

@@ -11,6 +11,8 @@
 //! outermost (last) key and one (N-1)-dimensional sub-table per breakpoint.
 
 mod load;
+#[cfg(test)]
+mod tests;
 
 use std::cell::Cell;
 

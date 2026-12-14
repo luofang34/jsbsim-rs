@@ -5,21 +5,22 @@
 //! A gas cell: a volume of lifting gas whose temperature, pressure and
 //! contents follow the ideal gas law, giving buoyancy, mass and inertia.
 
+use super::Inputs;
 use super::ballonet::Ballonet;
 use super::shape::{Envelope, c_max, c_min};
-use super::{GAS_R, Inputs, M_AIR};
 use crate::Error;
 use crate::functions::FnId;
 use crate::math::{Axis, ColumnVector3, Matrix33};
 use crate::models::LoadContext;
+use crate::models::atmosphere::{MAIR, RSTAR};
 use crate::models::mass_balance::MassBalance;
-use crate::units::SLUGTOLB;
+use crate::units::{KGTOSLUG, SLUGTOLB};
 use crate::xml::Element;
 
-/// `FGGasCell::M_hydrogen`, slug/mol.
-const M_HYDROGEN: f64 = 0.00013841;
-/// `FGGasCell::M_helium`, slug/mol.
-const M_HELIUM: f64 = 0.00027409;
+/// `FGGasCell::M_hydrogen`, slug/mol (2.01588 g/mol, NIST).
+const M_HYDROGEN: f64 = 2.01588 * KGTOSLUG / 1000.0;
+/// `FGGasCell::M_helium`, slug/mol (4.002602 g/mol, NIST).
+const M_HELIUM: f64 = 4.002602 * KGTOSLUG / 1000.0;
 
 /// `GasType`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,7 +51,7 @@ impl GasType {
         match self {
             Self::Hydrogen => M_HYDROGEN,
             Self::Helium => M_HELIUM,
-            Self::Air | Self::Unknown => M_AIR,
+            Self::Air | Self::Unknown => MAIR,
         }
     }
 
@@ -116,8 +117,8 @@ impl GasCell {
         let gas = GasType::parse(el.attribute("type"));
         let envelope = Envelope::load(el, "gas cell")?;
         let temperature = input.temperature;
-        let (contents, pressure) = envelope.initial_contents(GAS_R, temperature, input.pressure);
-        let volume = contents * GAS_R * temperature / pressure;
+        let (contents, pressure) = envelope.initial_contents(RSTAR, temperature, input.pressure);
+        let volume = contents * RSTAR * temperature / pressure;
         Ok(Self {
             gas,
             envelope,
@@ -173,13 +174,13 @@ impl GasCell {
             Some(du) if self.contents > 0.0 => {
                 self.temperature +=
                     (du * dt - self.pressure * self.d_volume_ideal - ballonets_heat_flow)
-                        / (self.gas.cv() * self.contents * GAS_R);
+                        / (self.gas.cv() * self.contents * RSTAR);
             }
             _ => self.temperature = input.temperature,
         }
 
         let ideal_pressure =
-            self.contents * GAS_R * self.temperature / (env.max_volume - ballonets_volume);
+            self.contents * RSTAR * self.temperature / (env.max_volume - ballonets_volume);
         if ideal_pressure > input.pressure + env.max_overpressure {
             self.pressure = input.pressure + env.max_overpressure;
         } else {
@@ -189,12 +190,12 @@ impl GasCell {
         if env.valve_coefficient > 0.0 && self.valve_open > 0.0 {
             // The cell's height shrinks with the gas it holds, so the
             // buoyancy-driven pressure difference fades as it deflates.
-            let gas_volume = self.contents * GAS_R * self.temperature / self.pressure;
+            let gas_volume = self.contents * RSTAR * self.temperature / self.pressure;
             let shape = env.shape;
             let cell_height =
                 (2.0 * shape.z_radius + shape.z_width) * c_min(1.0, gas_volume / env.max_volume);
             let m_gas = self.gas.molar_mass();
-            let gas_density = m_gas * self.pressure / (GAS_R * self.temperature);
+            let gas_density = m_gas * self.pressure / (RSTAR * self.temperature);
             let delta_pressure = c_max(
                 0.0,
                 self.pressure + cell_height * input.gravity * (input.density - gas_density)
@@ -203,7 +204,7 @@ impl GasCell {
             let volume_valved = self.valve_open * env.valve_coefficient * delta_pressure * dt;
             self.contents = c_max(
                 0.0,
-                self.contents - self.pressure * volume_valved / (GAS_R * self.temperature),
+                self.contents - self.pressure * volume_valved / (RSTAR * self.temperature),
             );
         }
         started
@@ -224,18 +225,18 @@ impl GasCell {
         for b in &self.ballonets {
             ballonets_volume += b.volume;
         }
-        if self.contents * GAS_R * self.temperature / (env.max_volume - ballonets_volume)
+        if self.contents * RSTAR * self.temperature / (env.max_volume - ballonets_volume)
             > input.pressure + env.max_overpressure
         {
             // Valving capacity is taken to be infinite.
             self.contents = (input.pressure + env.max_overpressure)
                 * (env.max_volume - ballonets_volume)
-                / (GAS_R * self.temperature);
+                / (RSTAR * self.temperature);
         }
 
-        self.volume = self.contents * GAS_R * self.temperature / self.pressure + ballonets_volume;
+        self.volume = self.contents * RSTAR * self.temperature / self.pressure + ballonets_volume;
         self.d_volume_ideal = self.contents
-            * GAS_R
+            * RSTAR
             * (self.temperature / self.pressure - started.old_temperature / started.old_pressure);
 
         // Gross buoyancy: the gas's own weight reaches FGMassBalance as mass.

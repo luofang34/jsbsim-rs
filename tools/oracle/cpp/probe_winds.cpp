@@ -9,7 +9,7 @@
 //   tl2b <9 entries>       in.Tl2b, row by row
 //   tw2b <9 entries>       in.Tw2b, row by row
 //   dt <s>                 in.totalDeltaT
-//   alt <asl> <agl> <span> in.AltitudeASL, in.DistanceAGL, in.wingspan
+//   alt <agl> <span>       in.DistanceAGL, in.wingspan
 //   rate <n>               SetRate(n)
 //   time <s>               Setsim_time(s) of the executive, which Culp
 //                          turbulence reads
@@ -118,7 +118,7 @@ std::string Probe::Run(const std::string& op, std::istringstream& args)
     return " ok";
   }
   if (op == "alt") {
-    args >> in.AltitudeASL >> in.DistanceAGL >> in.wingspan;
+    args >> in.DistanceAGL >> in.wingspan;
     return " ok";
   }
   if (op == "time") {

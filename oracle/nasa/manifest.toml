@@ -792,10 +792,6 @@ variable = "feVelocity_ft_s_X"
 cause = "Not isolated (translation error not excluded): outside by up to 0.00091 at t=0.1 s; R = 0.056, within the simulators' own spread."
 
 [[case.expected_miss]]
-variable = "feVelocity_ft_s_Y"
-cause = "Not isolated (translation error not excluded): outside by up to 0.00091 at t=0.3 s; R = 0.035, within the simulators' own spread."
-
-[[case.expected_miss]]
 variable = "feVelocity_ft_s_Z"
 cause = "Not isolated (translation error not excluded): outside by up to 0.0011 at t=57.4 s; R = 0.39, within the simulators' own spread."
 
@@ -810,14 +806,6 @@ cause = "Not isolated (translation error not excluded): outside by up to 0.0011 
 [[case.expected_miss]]
 variable = "eiVelocity_ft_s_Z"
 cause = "Not isolated (translation error not excluded): outside by up to 0.0011 at t=10.3 s; R = 0.100, within the simulators' own spread."
-
-[[case.expected_miss]]
-variable = "altitudeMsl_ft"
-cause = "Not isolated (translation error not excluded): outside by up to 0.022 at t=127.7 s; R = 0.22, within the simulators' own spread."
-
-[[case.expected_miss]]
-variable = "longitude_deg"
-cause = "Not isolated (translation error not excluded): outside by up to 3e-08 at t=19.4 s; R = 0.0024, within the simulators' own spread."
 
 [[case.expected_miss]]
 variable = "latitude_deg"
@@ -860,10 +848,6 @@ variable = "ambientPressure_lbf_ft2"
 cause = "Not isolated (translation error not excluded): outside by up to 0.001 at t=180.0 s; R = 0.42, within the simulators' own spread."
 
 [[case.expected_miss]]
-variable = "ambientTemperature_dgR"
-cause = "Not isolated (translation error not excluded): outside by up to 8e-05 at t=127.7 s; R = 0.22, within the simulators' own spread."
-
-[[case.expected_miss]]
 variable = "aero_bodyForce_lbf_Y"
 cause = "Not isolated (translation error not excluded): outside by up to 0.0029 at t=2.9 s; R = 0.0067, within the simulators' own spread."
 
@@ -882,14 +866,6 @@ cause = "Not isolated (translation error not excluded): outside by up to 0.03 at
 [[case.expected_miss]]
 variable = "aero_bodyMoment_ftlbf_N"
 cause = "Not isolated (translation error not excluded): outside by up to 0.019 at t=1.9 s; R = 0.0066, within the simulators' own spread."
-
-[[case.expected_miss]]
-variable = "mach"
-cause = "Not isolated (translation error not excluded): outside by up to 8.7e-07 at t=0.1 s; R = 0.058, within the simulators' own spread."
-
-[[case.expected_miss]]
-variable = "dynamicPressure_lbf_ft2"
-cause = "Not isolated (translation error not excluded): outside by up to 2.1e-05 at t=0.1 s; R = 0.14, within the simulators' own spread."
 
 [[case.expected_miss]]
 variable = "trueAirspeed_nmi_h"
@@ -1052,10 +1028,6 @@ variable = "feVelocity_ft_s_X"
 cause = "Not isolated (translation error not excluded): outside by up to 0.0079 at t=0.1 s; R = 0.13, within the simulators' own spread."
 
 [[case.expected_miss]]
-variable = "feVelocity_ft_s_Y"
-cause = "Not isolated (translation error not excluded): outside by up to 0.0077 at t=0.1 s; R = 0.18, within the simulators' own spread."
-
-[[case.expected_miss]]
 variable = "feVelocity_ft_s_Z"
 cause = "Not isolated (translation error not excluded): outside by up to 8.9e-05 at t=0.1 s; R = 0.18, within the simulators' own spread."
 
@@ -1080,10 +1052,6 @@ variable = "latitude_deg"
 cause = "Not isolated (translation error not excluded): outside by up to 9.9e-07 at t=158.2 s; R = 0.076, within the simulators' own spread."
 
 [[case.expected_miss]]
-variable = "localGravity_ft_s2"
-cause = "Not isolated (translation error not excluded): outside by up to 1.5e-07 at t=54.2 s; R = 0.28, within the simulators' own spread."
-
-[[case.expected_miss]]
 variable = "eulerAngle_deg_Yaw"
 cause = "Not isolated (translation error not excluded): outside by up to 2.2e-06 at t=1.6 s; R = 0.0077, within the simulators' own spread."
 
@@ -1096,6 +1064,10 @@ variable = "bodyAngularRateWrtEi_deg_s_Roll"
 cause = "Not isolated (translation error not excluded): outside by up to 2.8e-05 at t=2.6 s; R = 0.0073, within the simulators' own spread."
 
 [[case.expected_miss]]
+variable = "bodyAngularRateWrtEi_deg_s_Pitch"
+cause = "Not isolated (translation error not excluded): outside by up to 4.2e-07 at t=167.5 s; R = 0.041, within the simulators' own spread."
+
+[[case.expected_miss]]
 variable = "bodyAngularRateWrtEi_deg_s_Yaw"
 cause = "Not isolated (translation error not excluded): outside by up to 1.6e-05 at t=1.4 s; R = 0.0058, within the simulators' own spread."
 
@@ -1106,10 +1078,6 @@ cause = "Not isolated (translation error not excluded): outside by up to 0.27 at
 [[case.expected_miss]]
 variable = "airDensity_slug_ft3"
 cause = "Not isolated (translation error not excluded): outside by up to 6.7e-09 at t=174.8 s; R = 0.23, within the simulators' own spread."
-
-[[case.expected_miss]]
-variable = "ambientPressure_lbf_ft2"
-cause = "Not isolated (translation error not excluded): outside by up to 0.0016 at t=180.0 s; R = 0.15, within the simulators' own spread."
 
 [[case.expected_miss]]
 variable = "ambientTemperature_dgR"
@@ -2714,10 +2682,6 @@ cause = "Not isolated (translation error not excluded): outside by up to 0.00048
 [[case.expected_miss]]
 variable = "airDensity_slug_ft3"
 cause = "Not isolated (translation error not excluded): outside by up to 8e-09 at t=1.0 s; R = 0.34, within the simulators' own spread."
-
-[[case.expected_miss]]
-variable = "ambientTemperature_dgR"
-cause = "Not isolated (translation error not excluded): outside by up to 4.9e-08 at t=0.1 s; R = 0.0012, within the simulators' own spread."
 
 [[case.expected_miss]]
 variable = "aero_bodyForce_lbf_X"

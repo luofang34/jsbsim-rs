@@ -294,7 +294,6 @@ impl Propagate {
             self.state.pqr = ColumnVector3::zero();
             self.state.pqri = self.frames.ti2b * self.input.omega_planet;
             self.calculate_quatdot();
-            self.initialize_derivatives();
         }
     }
 

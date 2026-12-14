@@ -93,7 +93,7 @@ fn run_op(fdm: &mut Fdm, words: &[&str]) -> String {
             " ok".to_owned()
         }
         "alt" => {
-            [input.altitude_asl, input.distance_agl, input.wingspan] = numbers(words);
+            [input.distance_agl, input.wingspan] = numbers(words);
             " ok".to_owned()
         }
         "time" => {

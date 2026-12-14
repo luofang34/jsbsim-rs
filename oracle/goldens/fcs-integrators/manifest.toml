@@ -3,7 +3,7 @@ kind = "transcript"
 probe = "fcs"
 
 [provenance]
-upstream_commit = "66f7fafc07fe13e7ede9db20873030fed2881713"
+upstream_commit = "f6565f4262ea81e3eead0c8327aeb1332bd82ba5"
 driver = "tools/oracle/cpp"
 cxx_flags = "-ffp-contract=off"
 rows = 571

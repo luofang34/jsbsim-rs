@@ -4,7 +4,7 @@ uvw 150 3 -4
 tl2b 1 0 0 0 1 0 0 0 1
 tw2b 1 0 0 0 1 0 0 0 1
 dt 0.1
-alt 2500 2400 35.8
+alt 2400 35.8
 # Default turbulence (Milspec, severity 0) runs turbulence-free.
 run
 # Steady wind: from calm the magnitude blows north and resets psi.
@@ -221,7 +221,7 @@ set atmosphere/wind-down-fps 0
 set atmosphere/turbulence/milspec/windspeed_at_20ft_AGL-fps 30
 set atmosphere/turbulence/milspec/severity 4
 # Above 2000 ft: the high altitude model, sigma from the POE table.
-alt 5000 4900 35.8
+alt 4900 35.8
 set atmosphere/turb-type 3
 run
 run
@@ -241,7 +241,7 @@ run
 run
 run
 # Between 1000 and 2000 ft: blended with the low altitude model.
-alt 1500 1400 35.8
+alt 1400 35.8
 run
 run
 run
@@ -252,7 +252,7 @@ run
 run
 run
 # Below 1000 ft: the low altitude model.
-alt 600 500 35.8
+alt 500 35.8
 run
 run
 run
@@ -263,7 +263,7 @@ run
 run
 run
 # Clipped at 10 ft, and a zero wing span taken as 30 ft.
-alt 4 0 0
+alt 0 0
 run
 run
 run
@@ -272,7 +272,7 @@ run
 run
 run
 # Severities and altitudes beyond the table's edges.
-alt 30000 29000 35.8
+alt 29000 35.8
 set atmosphere/turbulence/milspec/severity 7
 run
 set atmosphere/turbulence/milspec/severity 8
@@ -289,10 +289,10 @@ set atmosphere/turbulence/milspec/severity 5
 run
 set atmosphere/turbulence/milspec/severity 6
 run
-alt 90000 89000 35.8
+alt 89000 35.8
 run
 run
-alt 52000 51000 35.8
+alt 51000 35.8
 set atmosphere/turb-type 4
 run
 run
@@ -330,7 +330,7 @@ set atmosphere/turb-type 2
 set atmosphere/turb-gain 1.7
 set atmosphere/turb-rate 40
 set atmosphere/turb-rhythmicity -0.5
-alt 5000 4900 35.8
+alt 4900 35.8
 time 0
 run
 time 0.3
@@ -357,7 +357,7 @@ set atmosphere/turb-gain 0.6
 set atmosphere/turb-rate 2.5
 set atmosphere/turb-rhythmicity 0.35
 # Close to the ground the vertical part fades.
-alt 5000 50 35.8
+alt 50 35.8
 time 3.1
 run
 time 3.4

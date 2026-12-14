@@ -17,15 +17,22 @@ use crate::properties::SlotId;
 use crate::units::FPSTOKTS;
 
 impl Models {
+    /// `FGFDMExec::InitializeSteadyState`: loads `FGPropagate`'s inputs
+    /// from the current accelerations and seeds its derivative histories so
+    /// integration starts or resumes without a spurious transient.
+    pub(crate) fn initialize_steady_state(&mut self) {
+        self.load_inputs(Model::Propagate);
+        self.propagate.initialize_derivatives();
+    }
+
     /// `FGFDMExec::SetHoldDown`.
     pub(crate) fn set_hold_down(&mut self, hd: bool) {
         self.exec.hold_down = hd;
         self.accelerations.set_hold_down(hd);
-        if hd {
-            self.propagate.input.pqridot = self.accelerations.pqridot;
-            self.propagate.input.uvwidot = self.accelerations.uvwidot;
-        }
         self.propagate.set_hold_down(hd);
+        if hd {
+            self.initialize_steady_state();
+        }
     }
 
     /// `LoadInputs(idx)`.
@@ -46,7 +53,6 @@ impl Models {
             }
             Model::Winds => {
                 let w = &mut self.winds.input;
-                w.altitude_asl = self.propagate.altitude_asl();
                 w.distance_agl = self.propagate.distance_agl(&self.inertial);
                 w.tl2b = self.propagate.frames.tl2b;
                 w.tw2b = self.auxiliary.tw2b;
@@ -415,7 +421,7 @@ impl Fdm {
         self.init_input()?;
         self.models.output.init_model();
         self.run()?;
-        self.models.propagate.initialize_derivatives();
+        self.models.initialize_steady_state();
         let e = &mut self.models.exec;
         e.dt = e.saved_dt;
         for n in 0..self.models.propulsion.engines.len() {

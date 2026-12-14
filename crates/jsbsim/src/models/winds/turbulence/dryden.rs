@@ -229,7 +229,7 @@ impl Winds {
             self.input.wingspan
         };
         // Clipped at 10 ft; a NaN altitude stays NaN, as in C++.
-        let mut h = self.input.altitude_asl;
+        let mut h = self.input.distance_agl;
         if h <= 10.0 {
             h = 10.0;
         }
@@ -267,12 +267,12 @@ impl Winds {
     fn apply_dryden(&mut self, xi: Xi, frame: &Frame, s: DrydenState) {
         let [xi_u, xi_v, xi_w, xi_p, xi_q, xi_r] = xi;
         let (sinpsi, cospsi) = libm::sincos(self.psiw);
-        self.turbulence_ned[E_NORTH] = cospsi * xi_u + sinpsi * xi_v;
-        self.turbulence_ned[E_EAST] = -sinpsi * xi_u + cospsi * xi_v;
+        self.turbulence_ned[E_NORTH] = cospsi * xi_u - sinpsi * xi_v;
+        self.turbulence_ned[E_EAST] = sinpsi * xi_u + cospsi * xi_v;
         self.turbulence_ned[E_DOWN] = xi_w;
         let mut pqr = ColumnVector3::zero();
-        pqr[E_P] = cospsi * xi_p + sinpsi * xi_q;
-        pqr[E_Q] = -sinpsi * xi_p + cospsi * xi_q;
+        pqr[E_P] = cospsi * xi_p - sinpsi * xi_q;
+        pqr[E_Q] = sinpsi * xi_p + cospsi * xi_q;
         pqr[E_R] = xi_r;
         // The rates are in the body frame, not NED.
         self.turb_pqr = self.input.tl2b * pqr;

@@ -20,11 +20,6 @@ use crate::math::{ColumnVector3, Matrix33};
 use crate::models::LoadContext;
 use crate::xml::Element;
 
-/// `FGGasCell::R` (and `FGBallonet::R`), lbs·ft/(mol·°R).
-pub(crate) const GAS_R: f64 = 3.4071;
-/// `FGGasCell::M_air` (and `FGBallonet::M_air`), slug/mol.
-pub(crate) const M_AIR: f64 = 0.0019186;
-
 /// `FGGasCell::Inputs`, which the executive loads from the atmosphere and
 /// the gravity.
 #[derive(Debug, Clone, Copy, Default)]

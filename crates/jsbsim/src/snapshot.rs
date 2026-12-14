@@ -54,7 +54,7 @@ pub const MAGIC: [u8; 8] = *b"JSBSNAP\0";
 /// The version of the byte layout. Any change to what is stored, or in
 /// which order, needs a new version: the golden stream of
 /// `tools/oracle/tests/snapshot_golden.rs` pins this one.
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
 
 /// Bytes before the body: magic, version, three digests, node count.
 pub const HEADER_LEN: usize = 8 + 4 + 3 * 32 + 4;
